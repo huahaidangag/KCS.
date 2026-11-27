@@ -72,7 +72,8 @@ nav button{min-height:52px;border-radius:12px;border:0;background:var(--soft);co
 nav button.on{background:var(--pri);color:#fff}
 .kbbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
 .kbbar[hidden]{display:none}
-.kbbar .pri{flex:1;min-height:48px;font-size:17px}
+.kbbar .pri{flex:1;min-height:64px;font-size:22px;border-radius:14px}
+.kbbar #kbdone{min-height:64px;border-radius:14px}
 .credit{text-align:center;color:var(--muted);font-size:12px;padding:6px 10px 14px;opacity:.8;pointer-events:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
@@ -83,7 +84,7 @@ nav button.on{background:var(--pri);color:#fff}
 <section class="panel" data-panel="tab1">
   <div class="stats">
     <div class="stat"><small>Số lượng</small><b id="dc">0</b></div>
-    <div class="stat"><small>Tổng giá trị</small><b id="ds">0</b></div>
+    <div class="stat"><small>Số vừa nhập</small><b id="ds">-</b></div>
     <div class="stat full"><small>Trung bình cộng</small><b id="dm">-</b></div>
   </div>
   <div class="card">
@@ -97,7 +98,8 @@ nav button.on{background:var(--pri);color:#fff}
     </form>
     <div id="derr" class="err" role="alert"></div>
   </div>
-  <div class="card">
+  <button id="dtoggle" class="btn" type="button" style="width:100%;min-height:52px;margin-bottom:10px">Xem danh sách số đo (0)</button>
+  <div id="dwrap" class="card" hidden>
     <div class="row" style="justify-content:space-between">
       <h2>Danh sách số đo</h2>
       <button id="dclear" class="btn bad sm" type="button">Xóa tất cả</button>
@@ -206,10 +208,10 @@ const WA_SAMPLE=[
 {mass:'32000',moisture:'14.6',broken:'6.52',chalky:'5.88',bellyPoint:'8.95',yellow:'1.35',damaged:'1.25',blackSpot:'0',backStreak:'1.44',length:'6.62',width:'1.97',foreign:'10',cracked:'2.07'},
 {mass:'76550',moisture:'14.9',broken:'5.63',chalky:'4.15',bellyPoint:'8.66',yellow:'1.55',damaged:'1.14',blackSpot:'0',backStreak:'2.89',length:'6.5',width:'1.96',foreign:'11',cracked:'1.43'}];
 
-const mainRowsW=[['Ẩm Độ','B3','Gạo','D3',1],['Tấm 1','B4','Tấm 1','D4'],['Bạc Bụng','B5','Tấm 3','D5'],['Điểm Bụng','B6','Cám','D6'],['Vàng','B7','Phế','D7'],['Hư','B8','Hao hụt','D8'],['Chấm kim','B9','Rạn gãy','D9'],['Sọc đỏ','B10','Tổng','D10'],['CD','B11','Đục sữa'],['CR','B12',''],['Lẫn','B13','']];
-const botW=[['Ẩm độ','B4','Tấm','D18'],['Vàng','B8','Hư','D19'],['Bạc Bụng','B10','Sọc Lưng','D20'],['Điểm Bụng','B11','Dài','D21'],['Lẫn','B12','Rộng','D22'],['Chấm kim','B14','Rạn gãy','D23']];
-const mainRowsJ=[['Ẩm Độ','B5','Gạo','D5',1],['Tấm 1','B6','Tấm 1','D6'],['Bạc Bụng','B7','Tấm 3','D7'],['Điểm Bụng','B8','Cám','D8'],['Vàng','B9','Phế','D9'],['Hư','B10','Hao hụt','D10'],['Chấm kim','B11','Rạn gãy','D11'],['Sọc đỏ','B12','Tổng','D12'],['CD','B13','Đục sữa'],['CR','B14',''],['Lẫn','B15','']];
-const botJ=[['Ẩm độ','B6','Tấm','D20'],['Vàng','B10','Hư','D21'],['Bạc Bụng','B12','Sọc Lưng','D22'],['Điểm Bụng','B13','Dài','D23'],['Lẫn','B14','Rộng','D24'],['Chấm kim','B16','Rạn gãy','D25']];
+const mainRowsW=[['Ẩm Độ','B3','Gạo','D3',1],['Tấm 1','B4','Tấm 1','D4'],['Bạc Bụng','B5','Tấm 3','D5'],['Điểm Bụng','B6','Cám','D6'],['Vàng','B7','Phế','D7'],['Hư','B8','Hao hụt','D8'],['Chấm kim','B9','Rạn gãy','D9'],['Sọc đỏ','B10','Tổng','D10'],['CD','B11','Đục sữa'],['CR','B12',''],['Lẫn','B13',''],['Rạn gãy','B14','']];
+const botW=[['Ẩm độ','B3','Tấm 1','D18'],['Vàng','B7','Hư','D19'],['Bạc Bụng','B5','Sọc Đỏ','D20'],['Điểm Bụng','B6','CD','D21'],['Lẫn','B13','CR','D22'],['Chấm kim','B9','Rạn gãy','D23']];
+const mainRowsJ=[['Ẩm Độ','B5','Gạo','D5',1],['Tấm 1','B6','Tấm 1','D6'],['Bạc Bụng','B7','Tấm 3','D7'],['Điểm Bụng','B8','Cám','D8'],['Vàng','B9','Phế','D9'],['Hư','B10','Hao hụt','D10'],['Chấm kim','B11','Rạn gãy','D11'],['Sọc đỏ','B12','Tổng','D12'],['CD','B13','Đục sữa'],['CR','B14',''],['Lẫn','B15',''],['Rạn gãy','B16','']];
+const botJ=[['Ẩm độ','B5','Tấm 1','D20'],['Vàng','B9','Hư','D21'],['Bạc Bụng','B7','Sọc Đỏ','D22'],['Điểm Bụng','B8','CD','D23'],['Lẫn','B15','CR','D24'],['Chấm kim','B11','Rạn gãy','D25']];
 const QC={
  white:{sample:{B3:'14.7',B4:'8.75',B5:'8.05',B6:'8.16',B7:'2.05',B8:'1.77',B9:'0',B10:'2.55',B11:'0',B12:'0',B13:'0',B14:'1.46'},main:mainRowsW,bot:botW,mk:'D3',wk:'D7'},
  japanese:{sample:{B5:'14.5',B6:'6.66',B7:'9.85',B8:'10.42',B9:'1.08',B10:'0.98',B11:'0',B12:'0.56',B13:'467',B14:'0',B15:'0',B16:'1.35'},main:mainRowsJ,bot:botJ,mk:'D5',wk:'D9'}
@@ -251,9 +253,11 @@ function activateTab(id){
 function setDErr(m){$('derr').textContent=m||''}
 function renderDim(){
   const a=S.dim,sum=a.reduce((s,i)=>s+i.value,0);
-  $('dc').textContent=a.length;$('ds').textContent=fmt(sum);
+  $('dc').textContent=a.length;$('ds').textContent=a.length?fmt(a[a.length-1].value):'-';
   $('dm').textContent=a.length?fmt(sum/a.length):'-';
   $('dclear').disabled=!a.length;
+  $('dtoggle').textContent=(S.dopen?'Ẩn danh sách số đo':'Xem danh sách số đo')+' ('+a.length+')';
+  $('dwrap').hidden=!S.dopen;
   $('dempty').hidden=a.length>0;
   const ul=$('dlist');ul.innerHTML='';
   a.forEach((it,i)=>{
@@ -288,6 +292,7 @@ function addDim(text){
 function initDim(){
   $('dform').addEventListener('submit',e=>{e.preventDefault();if(addDim($('dn').value)){$('dn').value='';$('dn').focus()}});
   $('dn').addEventListener('input',()=>setDErr(''));
+  $('dtoggle').addEventListener('click',()=>{S.dopen=!S.dopen;renderDim()});
   $('dsample').addEventListener('click',()=>{S.dim=[6.52,6.62,6.48,6.58,6.55].map((v,i)=>({id:'s'+i+Date.now(),raw:String(v),value:v}));S.editId=null;S.editErr='';setDErr('');renderDim()});
   $('dclear').addEventListener('click',()=>{S.dim=[];S.editId=null;S.editErr='';setDErr('');renderDim()});
   $('dlist').addEventListener('click',e=>{
@@ -338,7 +343,7 @@ function renderQc(){
     <td class="a">${esc(r[0])}</td>
     <td class="in"><input class="inp qin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" data-c="${r[1]}" aria-label="Nhập ${esc(r[0])}" value="${esc(m[r[1]]??'')}"></td>
     <td class="c ${r[2]==='Gạo'||r[2]==='Phế'?'key':''}">${esc(r[2])}</td>
-    ${r[3]?`<td class="d ${r[4]?'hl':''}"><span id="qd${i}">${esc(fmt(d[r[3]]))}</span></td>`:'<td class="d" style="opacity:.4">-</td>'}
+    ${r[3]?`<td class="d ${r[4]?'hl':''}"><span id="qd${i}">${esc(fmt(d[r[3]]))}</span></td>`:(r[2]==='Đục sữa'?`<td class="d"><input class="inp qin" style="min-height:44px;text-align:right;padding:0 8px;border-color:var(--in-b);background:var(--card)" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" data-c="DUS" aria-label="Đục sữa" value="${esc(m.DUS??'')}"></td>`:'<td class="d" style="opacity:.4">-</td>')}
   </tr>`).join('');
   $('qbot').innerHTML=cfg.bot.map((r,i)=>`<tr>
     <td class="a">${esc(r[0])}</td>
