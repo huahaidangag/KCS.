@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tính Gạo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kiểm Tra &amp; Tính Toán Gạo</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--pri:#4f46e5;--pri-t:#fff;--ok:#ecfdf5;--ok-t:#065f46;--in:#fffbeb;--in-b:#fcd34d;--bad:#fff1f2;--bad-t:#be123c;--soft:#f8fafc;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--card:#162033;--text:#f1f5f9;--muted:#94a3b8;--line:#2b3a55;--pri:#6366f1;--ok:#0f2f26;--ok-t:#6ee7b7;--in:#2a2412;--in-b:#a16207;--bad:#3b1219;--bad-t:#fda4af;--soft:#1b2740;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1120;--card:#162033;--text:#f1f5f9;--muted:#94a3b8;--line:#2b3a55;--pri:#6366f1;--ok:#0f2f26;--ok-t:#6ee7b7;--in:#2a2412;--in-b:#a16207;--bad:#3b1219;--bad-t:#fda4af;--soft:#1b2740;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+input,button{font:inherit;font-size:16px}
+.wrap{max-width:720px;margin:0 auto;padding:10px}
+h1{font-size:28px;font-weight:800;line-height:1.15;margin:6px 2px 12px;color:var(--pri)}
+h2{font-size:16px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13px}
+.panel[hidden]{display:none}
+.row{display:flex;gap:8px;align-items:center}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:600;padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+.btn.bad{background:var(--bad);color:var(--bad-t);border-color:transparent}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4}
+.grow{flex:1}
+.inp{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--text);padding:0 12px;font-weight:600}
+.inp:focus{outline:2px solid var(--pri);background:var(--card)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat.full{grid-column:1/-1;background:var(--pri);color:#fff;border-color:var(--pri)}
+.stat small{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.stat b{font-size:26px;font-variant-numeric:tabular-nums;word-break:break-all}
+.err{background:var(--bad);color:var(--bad-t);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:14px;font-weight:600}
+.err:empty{display:none}
+.items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.item{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item b{font-size:19px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-top:10px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700}
+.seg button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.two .stat.ok{background:var(--ok);color:var(--ok-t);border-color:transparent}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;text-align:left;padding:8px 6px;background:var(--soft);color:var(--muted);border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.a{font-weight:600;font-size:14px}
+td.c{font-size:14px;color:var(--muted)}
+td.c.key{color:var(--text);font-weight:700}
+td.d,th.d{text-align:right;background:var(--ok);color:var(--ok-t);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d.hl{font-size:17px}
+td.v{text-align:right;font-variant-numeric:tabular-nums}
+td.in{background:var(--in)}
+td.in .inp{min-height:44px;text-align:right;border-color:var(--in-b);background:var(--card);padding:0 8px}
+th.in{background:var(--in);color:var(--text)}
+h3{font-size:13px;text-transform:uppercase;margin:0;padding:12px 8px 8px}
+#wa-table{min-width:100%}
+#wa-table th,#wa-table td{border-right:1px solid var(--line)}
+#wa-table .stk{position:sticky;left:0;z-index:2;background:var(--card);min-width:84px;font-size:13px}
+#wa-table th.stk{background:var(--soft)}
+#wa-table .inp{min-height:42px;min-width:74px;text-align:right;padding:0 8px;background:var(--card);border-color:var(--in-b)}
+#wa-table td.in{background:var(--in)}
+#wa-table td.d{min-width:92px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:20}
+nav button{min-height:52px;border-radius:12px;border:0;background:var(--soft);color:var(--muted);font-weight:700;font-size:11px;line-height:1.15;padding:2px}
+nav button.on{background:var(--pri);color:#fff}
+.kbbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;padding:8px 10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 8px rgba(0,0,0,.15)}
+.kbbar[hidden]{display:none}
+.kbbar .pri{flex:1;min-height:48px;font-size:17px}
+.credit{text-align:center;color:var(--muted);font-size:12px;padding:6px 10px 14px;opacity:.8;pointer-events:none;user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="ptitle">Đo kích thước gạo</h1>
+
+<section class="panel" data-panel="tab1">
+  <div class="stats">
+    <div class="stat"><small>Số lượng</small><b id="dc">0</b></div>
+    <div class="stat"><small>Tổng giá trị</small><b id="ds">0</b></div>
+    <div class="stat full"><small>Trung bình cộng</small><b id="dm">-</b></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <label for="dn" class="muted" style="font-weight:600">Nhập số đo (cách nhau bằng dấu cách, phẩy hoặc xuống dòng)</label>
+      <button id="dsample" class="btn sm" type="button">Điền mẫu</button>
+    </div>
+    <form id="dform" class="row">
+      <input id="dn" class="inp grow" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Ví dụ: 6.5 6.8 6.4">
+      <button class="btn pri" type="submit">+ Thêm</button>
+    </form>
+    <div id="derr" class="err" role="alert"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>Danh sách số đo</h2>
+      <button id="dclear" class="btn bad sm" type="button">Xóa tất cả</button>
+    </div>
+    <p id="dempty" class="muted" style="text-align:center;padding:14px 0 4px;margin:0">Chưa có số đo nào.</p>
+    <ul id="dlist" class="items"></ul>
+  </div>
+</section>
+
+<section class="panel" data-panel="tab2" hidden>
+  <div class="card">
+    <h2>Kiểm tra chất lượng gạo</h2>
+    <p class="muted" style="margin:2px 0 10px">Nhập ở cột NHẬP (B), cột KQ (D) tự tính.</p>
+    <div class="row">
+      <button id="qsample" class="btn pri grow" type="button">Nạp mẫu</button>
+      <button id="qclear" class="btn grow" type="button">Xóa cột B</button>
+    </div>
+    <div class="seg">
+      <button id="rw" type="button" class="on">Gạo trắng</button>
+      <button id="rj" type="button">Gạo Nhật</button>
+    </div>
+  </div>
+  <div class="two">
+    <div class="stat ok"><small id="tl1">TỈ LỆ THU HỒI</small><b id="tv1">0</b></div>
+    <div class="stat"><small id="tl2">PHẾ</small><b id="tv2">0</b></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="scroll"><table>
+      <thead><tr><th style="width:27%">Chỉ tiêu</th><th class="in" style="width:31%">Nhập (B)</th><th style="width:20%">Mục (C)</th><th class="d" style="width:22%">KQ (D)</th></tr></thead>
+      <tbody id="qmain"></tbody>
+    </table></div>
+    <h3>Bảng tổng hợp chỉ tiêu</h3>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:27%">Chỉ tiêu</th><th style="width:31%;text-align:right">Giá trị (B)</th><th style="width:20%">Mục (C)</th><th class="d" style="width:22%">KQ (D)</th></tr></thead>
+      <tbody id="qbot"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="panel" data-panel="tab4" hidden>
+  <div class="card">
+    <h2>Đấu trộn</h2>
+    <p class="muted" style="margin:2px 0 10px">Nhập khối lượng từng bồ. % tự tính theo tổng khối lượng; Đấu = % × hệ số ÷ 100.</p>
+    <div class="row" style="margin-bottom:10px"><label for="mixk" style="flex:1;font-weight:600">Hệ số</label><input id="mixk" class="inp mk" style="max-width:130px;text-align:right" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off"></div>
+    <div class="row"><button id="mixsample" class="btn pri grow" type="button">Nạp mẫu</button><button id="mixclear" class="btn bad grow" type="button">Xóa trắng</button></div>
+  </div>
+  <div class="two">
+    <div class="stat ok"><small>Tổng khối lượng</small><b id="mixtot">0</b></div>
+    <div class="stat"><small>Tổng %</small><b id="mixpct">-</b></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden"><div class="scroll"><table>
+    <thead><tr><th style="width:26%">Bồ</th><th class="in" style="width:30%">Khối lượng</th><th class="d" style="width:20%">%</th><th class="d" style="width:24%">Đấu</th></tr></thead>
+    <tbody id="mixbody"></tbody>
+  </table></div></div>
+</section>
+
+<section class="panel" data-panel="tab5" hidden>
+  <div class="card" id="sanform">
+    <h2>Sàn tấm</h2>
+    <p class="muted" style="margin:2px 0 10px">Nhập khối lượng túi, % tấm và mức sàn ra gạo để tính số tấm cần lấy ra.</p>
+    <div class="row" style="margin-bottom:8px"><label for="s1" style="flex:1;font-weight:600">Kl túi</label><input id="s1" class="inp sw" style="max-width:130px;text-align:right" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="muted" style="width:22px">g</span></div>
+    <div class="row" style="margin-bottom:8px"><label for="s2" style="flex:1;font-weight:600">% Tấm</label><input id="s2" class="inp sw" style="max-width:130px;text-align:right" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="muted" style="width:22px">%</span></div>
+    <div class="row" style="margin-bottom:10px"><label for="s3" style="flex:1;font-weight:600">Sàn ra gạo</label><input id="s3" class="inp sw" style="max-width:130px;text-align:right" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off"><span class="muted" style="width:22px">%</span></div>
+    <div class="row"><button id="ssample" class="btn pri grow" type="button">Nạp mẫu</button><button id="sclear" class="btn bad grow" type="button">Xóa trắng</button></div>
+  </div>
+  <div class="stats">
+    
+    <div class="stat full"><small>Số tấm lấy ra</small><b><span id="sx">-</span> g</b></div>
+  </div>
+  <p id="snote" class="muted"></p>
+</section>
+
+<section class="panel" data-panel="tab3" hidden>
+  <div class="card">
+    <h2>Bình quân giao quyền</h2>
+    <p class="muted" style="margin:2px 0 8px">Tối đa 10 lô. Bỏ qua lô có khối lượng ≤ 0 hoặc trống.</p>
+    <div class="row">
+      <button id="wsample" class="btn pri grow" type="button">Nạp mẫu</button>
+      <button id="wclear" class="btn bad grow" type="button">Xóa trắng</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Số lô: <b id="wcount">2</b> / 10 <span id="wmax" style="color:var(--bad-t);font-weight:700"></span></p>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="scroll"><table id="wa-table"><thead id="whead"></thead><tbody id="wbody"></tbody></table></div>
+  </div>
+</section>
+</div>
+
+<footer class="credit">Design by Đăng Hứa</footer>
+<div id="kbbar" class="kbbar" hidden><button id="kbdone" type="button" class="btn">Xong</button><button id="kbgo" type="button" class="btn pri">Thêm số ↵</button></div>
+<nav>
+  <button type="button" data-tab="tab1" class="on">Đo kích thước gạo</button>
+  <button type="button" data-tab="tab2">Kiểm tra chất lượng</button>
+  <button type="button" data-tab="tab3">Bình quân giao quyền</button>
+  <button type="button" data-tab="tab4">Đấu trộn</button>
+  <button type="button" data-tab="tab5">Sàn tấm</button>
+</nav>
+
+<script>
+const MAX_LOTS=10, INIT_LOTS=2;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+const WA_ROWS=[['mass','khối lượng',1],['moisture','ẨM ĐỘ'],['broken','TẤM'],['chalky','BẠC BỤNG'],['bellyPoint','ĐIỂM BỤNG'],['yellow','VÀNG'],['damaged','HƯ'],['blackSpot','CHẤM KIM'],['backStreak','SỌC LƯNG'],['length','DÀI'],['width','RỘNG'],['foreign','LẪN LOẠI'],['cracked','RẠN GÃY']].map(r=>({key:r[0],label:r[1],isMass:!!r[2]}));
+const WA_SAMPLE=[
+{mass:'32000',moisture:'14.6',broken:'6.52',chalky:'5.88',bellyPoint:'8.95',yellow:'1.35',damaged:'1.25',blackSpot:'0',backStreak:'1.44',length:'6.62',width:'1.97',foreign:'10',cracked:'2.07'},
+{mass:'76550',moisture:'14.9',broken:'5.63',chalky:'4.15',bellyPoint:'8.66',yellow:'1.55',damaged:'1.14',blackSpot:'0',backStreak:'2.89',length:'6.5',width:'1.96',foreign:'11',cracked:'1.43'}];
+
+const mainRowsW=[['Ẩm Độ','B3','Gạo','D3',1],['Tấm 1','B4','Tấm 1','D4'],['Bạc Bụng','B5','Tấm 3','D5'],['Điểm Bụng','B6','Cám','D6'],['Vàng','B7','Phế','D7'],['Hư','B8','Hao hụt','D8'],['Chấm kim','B9','Rạn gãy','D9'],['Sọc đỏ','B10','Tổng','D10'],['CD','B11','Đục sữa'],['CR','B12',''],['Lẫn','B13','']];
+const botW=[['Ẩm độ','B4','Tấm','D18'],['Vàng','B8','Hư','D19'],['Bạc Bụng','B10','Sọc Lưng','D20'],['Điểm Bụng','B11','Dài','D21'],['Lẫn','B12','Rộng','D22'],['Chấm kim','B14','Rạn gãy','D23']];
+const mainRowsJ=[['Ẩm Độ','B5','Gạo','D5',1],['Tấm 1','B6','Tấm 1','D6'],['Bạc Bụng','B7','Tấm 3','D7'],['Điểm Bụng','B8','Cám','D8'],['Vàng','B9','Phế','D9'],['Hư','B10','Hao hụt','D10'],['Chấm kim','B11','Rạn gãy','D11'],['Sọc đỏ','B12','Tổng','D12'],['CD','B13','Đục sữa'],['CR','B14',''],['Lẫn','B15','']];
+const botJ=[['Ẩm độ','B6','Tấm','D20'],['Vàng','B10','Hư','D21'],['Bạc Bụng','B12','Sọc Lưng','D22'],['Điểm Bụng','B13','Dài','D23'],['Lẫn','B14','Rộng','D24'],['Chấm kim','B16','Rạn gãy','D25']];
+const QC={
+ white:{sample:{B3:'14.7',B4:'8.75',B5:'8.05',B6:'8.16',B7:'2.05',B8:'1.77',B9:'0',B10:'2.55',B11:'0',B12:'0',B13:'0',B14:'1.46'},main:mainRowsW,bot:botW,mk:'D3',wk:'D7'},
+ japanese:{sample:{B5:'14.5',B6:'6.66',B7:'9.85',B8:'10.42',B9:'1.08',B10:'0.98',B11:'0',B12:'0.56',B13:'467',B14:'0',B15:'0',B16:'1.35'},main:mainRowsJ,bot:botJ,mk:'D5',wk:'D9'}
+};
+
+const S={tab:'tab1',dim:[],editId:null,editErr:'',mode:'white',qc:{white:{},japanese:{}},lots:[]};
+
+function parseTok(t){
+  if(t==null)return{ok:false,value:0};
+  let n=String(t).trim().replace(/\s+/g,'');
+  if(!n)return{ok:false,value:0};
+  const hc=n.includes(','),hd=n.includes('.');
+  if(hc&&hd){n=n.lastIndexOf(',')>n.lastIndexOf('.')?n.replace(/\./g,'').replace(',','.'):n.replace(/,/g,'')}
+  else if(hc)n=n.replace(',','.');
+  if(!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(n))return{ok:false,value:0};
+  const v=Number(n);
+  return Number.isFinite(v)?{ok:true,value:Object.is(v,-0)?0:v}:{ok:false,value:0};
+}
+const num=r=>{if(r==null||String(r).trim()==='')return 0;const p=parseTok(r);return p.ok?p.value:0};
+function fmt(n){
+  if(n==null||!Number.isFinite(n))return'-';
+  return(Math.round(n*1e6)/1e6).toLocaleString('vi-VN',{maximumFractionDigits:6});
+}
+function fmtWA(n,mass){
+  if(n==null||!Number.isFinite(n))return'-';
+  if(mass)return Math.round(n).toLocaleString('vi-VN',{maximumFractionDigits:0});
+  return(Math.round(n*100)/100).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+/* ---------- Tabs ---------- */
+function activateTab(id){
+  S.tab=id;$('ptitle').textContent=({tab1:'Đo kích thước gạo',tab2:'Kiểm tra chất lượng gạo',tab3:'Bình quân giao quyền',tab4:'Đấu trộn',tab5:'Sàn tấm'})[id]||'';
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==id);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  window.scrollTo(0,0);
+}
+
+/* ---------- Tab 1 ---------- */
+function setDErr(m){$('derr').textContent=m||''}
+function renderDim(){
+  const a=S.dim,sum=a.reduce((s,i)=>s+i.value,0);
+  $('dc').textContent=a.length;$('ds').textContent=fmt(sum);
+  $('dm').textContent=a.length?fmt(sum/a.length):'-';
+  $('dclear').disabled=!a.length;
+  $('dempty').hidden=a.length>0;
+  const ul=$('dlist');ul.innerHTML='';
+  a.forEach((it,i)=>{
+    const li=document.createElement('li');li.className='item';
+    if(S.editId===it.id){
+      li.style.display='block';
+      li.innerHTML=`<div class="muted" style="margin-bottom:6px">#${i+1} · Đang sửa</div>
+      <input id="ei-${it.id}" class="inp" type="text" inputmode="decimal" value="${esc(it.raw)}">
+      ${S.editErr?`<div class="err">${esc(S.editErr)}</div>`:''}
+      <div class="row" style="margin-top:8px"><button class="btn pri grow sm" data-a="save" data-id="${it.id}" type="button">Lưu</button><button class="btn grow sm" data-a="cancel" data-id="${it.id}" type="button">Hủy</button></div>`;
+    }else{
+      li.innerHTML=`<div><span class="muted">#${i+1}</span><br><b>${esc(fmt(it.value))}</b></div>
+      <div class="row"><button class="btn sm" data-a="edit" data-id="${it.id}" type="button">Sửa</button><button class="btn bad sm" data-a="del" data-id="${it.id}" type="button">Xóa</button></div>`;
+    }
+    ul.appendChild(li);
+  });
+  if(S.editId){const e=$('ei-'+S.editId);if(e){e.focus();e.select()}}
+}
+const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,7);
+function addDim(text){
+  text=String(text||'').trim();
+  if(!text){setDErr('Vui lòng nhập ít nhất một số.');return false}
+  const one=parseTok(text);
+  if(one.ok){S.dim.push({id:uid(),raw:text,value:one.value});setDErr('');renderDim();return true}
+  const toks=text.split(/[\s;,\n\r]+/).filter(Boolean),good=[],bad=[];
+  toks.forEach(t=>{const p=parseTok(t);p.ok?good.push({id:uid(),raw:t,value:p.value}):bad.push(t)});
+  if(!good.length){setDErr('Giá trị không hợp lệ: "'+bad.join(', ')+'".');return false}
+  S.dim.push(...good);
+  setDErr(bad.length?`Đã thêm ${good.length} số. Bỏ qua: ${bad.join(', ')}.`:'');
+  renderDim();return true;
+}
+function initDim(){
+  $('dform').addEventListener('submit',e=>{e.preventDefault();if(addDim($('dn').value)){$('dn').value='';$('dn').focus()}});
+  $('dn').addEventListener('input',()=>setDErr(''));
+  $('dsample').addEventListener('click',()=>{S.dim=[6.52,6.62,6.48,6.58,6.55].map((v,i)=>({id:'s'+i+Date.now(),raw:String(v),value:v}));S.editId=null;S.editErr='';setDErr('');renderDim()});
+  $('dclear').addEventListener('click',()=>{S.dim=[];S.editId=null;S.editErr='';setDErr('');renderDim()});
+  $('dlist').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-a]');if(!b)return;
+    const a=b.dataset.a,id=b.dataset.id;
+    if(a==='edit'){S.editId=id;S.editErr=''}
+    else if(a==='cancel'){S.editId=null;S.editErr=''}
+    else if(a==='save'){
+      const raw=$('ei-'+id).value,p=parseTok(raw);
+      if(!p.ok){S.editErr='Vui lòng nhập một số hợp lệ.';renderDim();return}
+      S.dim=S.dim.map(i=>i.id===id?{...i,raw:raw.trim(),value:p.value}:i);S.editId=null;S.editErr='';
+    }else if(a==='del'){S.dim=S.dim.filter(i=>i.id!==id);if(S.editId===id){S.editId=null;S.editErr=''}}
+    renderDim();
+  });
+}
+
+/* ---------- Tab 2 ---------- */
+function calc(mode){
+  const m=S.qc[mode],b=c=>num(m[c]),d={};
+  if(mode==='white'){
+    d.D4=b('B4')-3;d.D5=.5;d.D6=1;
+    d.D7=b('B5')+b('B6')*.5+b('B7')+b('B8')+b('B9')+b('B10');
+    d.D8=.3;d.D9=b('B14')*40/100;d.D10=100;
+    d.D3=100-(d.D4+d.D5+d.D6+d.D7+d.D8+d.D9);
+    d.D18=b('B4');d.D19=b('B8');d.D20=b('B10');d.D21=b('B11');d.D22=b('B12');d.D23=b('B14');
+  }else{
+    d.D6=b('B6')-3;d.D7=.5;d.D8=1;
+    d.D9=b('B7')+b('B8')*.7+b('B9')+b('B10')+b('B11')+b('B12');
+    d.D10=.3;d.D11=b('B16')*40/100;d.D12=100;
+    d.D5=100-(d.D6+d.D7+d.D8+d.D9+d.D10+d.D11);
+    d.D20=b('B6');d.D21=b('B10');d.D22=b('B12');d.D23=b('B13');d.D24=b('B14');d.D25=b('B16');
+  }
+  return d;
+}
+function refreshQc(){
+  const cfg=QC[S.mode],m=S.qc[S.mode],d=calc(S.mode);
+  $('tv1').textContent=fmt(d[cfg.mk]);$('tv2').textContent=fmt(d[cfg.wk]);
+  cfg.main.forEach((r,i)=>{if(r[3]){const e=$('qd'+i);if(e)e.textContent=fmt(d[r[3]])}});
+  cfg.bot.forEach((r,i)=>{
+    const raw=m[r[1]];
+    $('qb'+i).textContent=raw!==undefined&&String(raw).trim()!==''?fmt(num(raw)):'-';
+    $('qe'+i).textContent=fmt(d[r[3]]);
+  });
+}
+function renderQc(){
+  const cfg=QC[S.mode],m=S.qc[S.mode],d=calc(S.mode);
+  $('qmain').innerHTML=cfg.main.map((r,i)=>`<tr>
+    <td class="a">${esc(r[0])}</td>
+    <td class="in"><input class="inp qin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" data-c="${r[1]}" aria-label="Nhập ${esc(r[0])}" value="${esc(m[r[1]]??'')}"></td>
+    <td class="c ${r[2]==='Gạo'||r[2]==='Phế'?'key':''}">${esc(r[2])}</td>
+    ${r[3]?`<td class="d ${r[4]?'hl':''}"><span id="qd${i}">${esc(fmt(d[r[3]]))}</span></td>`:'<td class="d" style="opacity:.4">-</td>'}
+  </tr>`).join('');
+  $('qbot').innerHTML=cfg.bot.map((r,i)=>`<tr>
+    <td class="a">${esc(r[0])}</td>
+    <td class="v"><span id="qb${i}"></span></td>
+    <td class="c">${esc(r[2])}</td>
+    <td class="d"><span id="qe${i}"></span></td>
+  </tr>`).join('');
+  refreshQc();
+}
+function setMode(mode){
+  S.mode=mode;
+  $('rw').classList.toggle('on',mode==='white');
+  $('rj').classList.toggle('on',mode==='japanese');
+  renderQc();
+}
+function initQc(){
+  $('rw').addEventListener('click',()=>setMode('white'));
+  $('rj').addEventListener('click',()=>setMode('japanese'));
+  $('qsample').addEventListener('click',()=>{S.qc[S.mode]={...QC[S.mode].sample};renderQc()});
+  $('qclear').addEventListener('click',()=>{const o={};Object.keys(QC[S.mode].sample).forEach(k=>o[k]='');S.qc[S.mode]=o;renderQc()});
+  $('qmain').addEventListener('input',e=>{
+    const i=e.target.closest('.qin');if(!i)return;
+    S.qc[S.mode][i.dataset.c]=i.value;refreshQc();
+  });
+}
+
+/* ---------- Tab 3 ---------- */
+const emptyLot=()=>Object.fromEntries(WA_ROWS.map(r=>[r.key,'']));
+function calcWA(){
+  const act=[];let tot=0;
+  S.lots.forEach(l=>{const m=num(l.mass);if(m>0){act.push({l,m});tot+=m}});
+  const avg={};
+  WA_ROWS.forEach(r=>{
+    if(tot<=0||!act.length){avg[r.key]=null;return}
+    if(r.isMass){avg[r.key]=tot;return}
+    avg[r.key]=act.reduce((s,{l,m})=>s+num(l[r.key])*m,0)/tot;
+  });
+  return avg;
+}
+function refreshWA(){
+  const avg=calcWA();
+  WA_ROWS.forEach(r=>{const e=$('wa-'+r.key);if(e)e.textContent=avg[r.key]==null?'-':fmtWA(avg[r.key],r.isMass)});
+}
+function renderWA(){
+  const n=S.lots.length,more=n<MAX_LOTS,avg=calcWA();
+  $('wcount').textContent=n;$('wmax').textContent=more?'':'· Đã đạt tối đa';
+  let h='<tr><th class="stk">Chỉ tiêu</th><th class="d">BQ giao quyền</th>';
+  S.lots.forEach((_,i)=>h+=`<th class="in" style="text-align:center">Lô ${i+1}</th>`);
+  if(more)h+='<th style="min-width:96px"><button id="wadd" class="btn pri sm" type="button" style="width:100%">+ Thêm lô</button></th>';
+  $('whead').innerHTML=h+'</tr>';
+  $('wbody').innerHTML=WA_ROWS.map(r=>{
+    let t=`<tr><td class="stk a">${esc(r.label)}</td><td class="d"><span id="wa-${r.key}">${esc(avg[r.key]==null?'-':fmtWA(avg[r.key],r.isMass))}</span></td>`;
+    S.lots.forEach((l,i)=>{
+      t+=`<td class="in"><input class="inp wi" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="-" data-i="${i}" data-k="${r.key}" aria-label="${esc(r.label)} Lô ${i+1}" value="${esc(l[r.key]??'')}"></td>`;
+    });
+    if(more)t+='<td></td>';
+    return t+'</tr>';
+  }).join('');
+  const add=$('wadd');
+  if(add)add.addEventListener('click',()=>{if(S.lots.length<MAX_LOTS){S.lots.push(emptyLot());renderWA()}});
+}
+function initWA(){
+  $('wsample').addEventListener('click',()=>{S.lots=WA_SAMPLE.map(s=>({...emptyLot(),...s}));renderWA()});
+  $('wclear').addEventListener('click',()=>{S.lots=Array.from({length:INIT_LOTS},emptyLot);renderWA()});
+  $('wbody').addEventListener('input',e=>{
+    const i=e.target.closest('.wi');if(!i)return;
+    const idx=Number(i.dataset.i);
+    if(S.lots[idx]){S.lots[idx][i.dataset.k]=i.value;refreshWA()}
+  });
+}
+
+/* ---------- Tab 4: Đấu trộn ---------- */
+const MIX_N=11;
+const fx=(n,d)=>n==null||!Number.isFinite(n)?'-':n.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+function mixSample(){
+  const m={k:'2',names:Array(MIX_N).fill(''),w:Array(MIX_N).fill('')};
+  ['chạy','5451','ht','dx'].forEach((v,i)=>m.names[i]=v);
+  ['','5000','40000','55000'].forEach((v,i)=>m.w[i]=v);
+  return m;
+}
+S.mix=mixSample();
+function refreshMix(){
+  const m=S.mix,k=num(m.k),tot=m.w.reduce((s,v)=>s+num(v),0);
+  let sp=0;
+  $('mixtot').textContent=fmt(tot);
+  m.w.forEach((v,i)=>{
+    const p=tot>0?num(v)*100/tot:null;
+    if(p!=null)sp+=p;
+    $('mp'+i).textContent=fx(p,2);
+    $('me'+i).textContent=p==null?'-':fx(p*k/100,3);
+  });
+  $('mixpct').textContent=tot>0?fx(sp,2)+'%':'-';
+}
+function renderMix(){
+  const m=S.mix;
+  $('mixk').value=m.k;
+  $('mixbody').innerHTML=m.names.map((nm,i)=>`<tr>
+    <td class="in"><input class="inp mn" style="text-align:left" type="text" autocomplete="off" placeholder="Bồ ${i+1}" data-i="${i}" aria-label="Tên bồ ${i+1}" value="${esc(nm)}"></td>
+    <td class="in"><input class="inp mw" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" data-i="${i}" aria-label="Khối lượng bồ ${i+1}" value="${esc(m.w[i])}"></td>
+    <td class="d"><span id="mp${i}"></span></td><td class="d"><span id="me${i}"></span></td></tr>`).join('');
+  refreshMix();
+}
+function initMix(){
+  $('mixbody').addEventListener('input',e=>{
+    const t=e.target,i=Number(t.dataset.i);
+    if(t.classList.contains('mn'))S.mix.names[i]=t.value;
+    else if(t.classList.contains('mw')){S.mix.w[i]=t.value;refreshMix()}
+  });
+  $('mixk').addEventListener('input',e=>{S.mix.k=e.target.value;refreshMix()});
+  $('mixsample').addEventListener('click',()=>{S.mix=mixSample();renderMix()});
+  $('mixclear').addEventListener('click',()=>{S.mix={k:S.mix.k,names:Array(MIX_N).fill(''),w:Array(MIX_N).fill('')};renderMix()});
+}
+
+/* ---------- Tab 5: Sàn tấm ---------- */
+S.san={bag:'1000',pct:'25',floor:'20'};
+function refreshSan(){
+  const bag=num(S.san.bag),pct=num(S.san.pct),fl=num(S.san.floor)/100;
+  const k11=pct*bag/100,den=1-fl;
+  const x=den===0?null:(k11-fl*bag)/den;
+  $('sx').textContent=x==null?'-':fmt(x);
+  $('snote').textContent=x!=null&&x<0?'Tấm hiện tại đã thấp hơn mức sàn nên kết quả âm (không cần lấy ra).':'';
+}
+function fillSan(){
+  $('s1').value=S.san.bag;$('s2').value=S.san.pct;$('s3').value=S.san.floor;refreshSan();
+}
+function initSan(){
+  [['s1','bag'],['s2','pct'],['s3','floor']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.san[k]=e.target.value;refreshSan()}));
+  $('ssample').addEventListener('click',()=>{S.san={bag:'1000',pct:'25',floor:'20'};fillSan()});
+  $('sclear').addEventListener('click',()=>{S.san={bag:'',pct:'',floor:''};fillSan()});
+}
+
+/* ---------- Thanh Enter phía trên bàn phím số ---------- */
+function nextField(el){
+  let n=null;
+  if(el.matches('.qin')){const l=[...document.querySelectorAll('#qmain .qin')];n=l[l.indexOf(el)+1];}
+  else if(el.matches('.wi')){
+    const i=+el.dataset.i,r=WA_ROWS.findIndex(x=>x.key===el.dataset.k);
+    const q=(i2,r2)=>WA_ROWS[r2]?document.querySelector('.wi[data-i="'+i2+'"][data-k="'+WA_ROWS[r2].key+'"]'):null;
+    n=r+1<WA_ROWS.length?q(i,r+1):q(i+1,0);
+  }
+  if(!n&&el.matches('.mw')){const l=[...document.querySelectorAll('#mixbody .mw')];n=l[l.indexOf(el)+1]}
+  if(!n&&el.matches('.mk'))n=document.querySelector('#mixbody .mw');
+  if(!n&&el.matches('.sw')){const l=[...document.querySelectorAll('#sanform .sw')];n=l[l.indexOf(el)+1]}
+  if(n){n.focus();n.scrollIntoView({block:'center'})}else el.blur();
+}
+function initKb(){
+  const bar=$('kbbar'),go=$('kbgo'),done=$('kbdone'),vv=window.visualViewport;
+  let cur=null;
+  const place=()=>{bar.style.bottom=(vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0)+'px'};
+  const label=el=>el.id==='dn'?'Thêm số ↵':(el.id||'').startsWith('ei-')?'Lưu ↵':'Ô tiếp theo ↵';
+  document.addEventListener('focusin',e=>{
+    const el=e.target;
+    if(!el.matches||!el.matches('input.inp:not(.mn)'))return;
+    cur=el;go.textContent=label(el);bar.hidden=false;place();
+    if(el.matches('.qin,.wi,.mw,.sw,.mk'))setTimeout(()=>el.select(),0);
+  });
+  document.addEventListener('focusout',()=>{setTimeout(()=>{
+    const a=document.activeElement;
+    if(!a||!a.matches||!a.matches('input.inp:not(.mn)')){bar.hidden=true;cur=null}
+  },150)});
+  if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place)}
+  go.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(!cur)return;
+    if(cur.id==='dn'){if(addDim(cur.value))cur.value='';cur.focus()}
+    else if((cur.id||'').startsWith('ei-')){const b=document.querySelector('#dlist button[data-a="save"]');if(b)b.click()}
+    else nextField(cur);
+  });
+  done.addEventListener('pointerdown',e=>{e.preventDefault();if(document.activeElement)document.activeElement.blur()});
+}
+
+/* ---------- Init ---------- */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));
+  initDim();initQc();initWA();initMix();initSan();initKb();
+  S.qc.white={...QC.white.sample};S.qc.japanese={...QC.japanese.sample};
+  S.lots=WA_SAMPLE.map(s=>({...emptyLot(),...s}));
+  renderDim();renderQc();renderWA();renderMix();fillSan();activateTab('tab1');
+});
+</script>
+</body>
+</html>
